@@ -47,7 +47,7 @@ function addConnection(connections, entry) {
   if (!["auto", "v1", "v2"].includes(apiVersion)) throw new Error("Invalid Langfuse API version. Use auto, v1, or v2.");
   const host = url.href.replace(/\/+$/, "");
   const info = { id, name: String(name || id), host, apiVersion, demo: false };
-  connections.set(id, { info, dispatch: createLangfuse({ ...info, publicKey, secretKey }) });
+  connections.set(id, { info, keys: { publicKey, secretKey }, dispatch: createLangfuse({ ...info, publicKey, secretKey }) });
 }
 
 function loadConnections() {
@@ -95,8 +95,9 @@ const server = createServer({ requestTimeout: 25000, maxHeaderSize: 16384 }, asy
     if (!expectedAuth && hasLiveConnections() && !loopback.has(hostname) && env.TRUST_PROXY !== "1") throw new HttpError(403, "Use the local viewer address.");
     if (!request.url?.startsWith("/") || request.url.startsWith("//")) throw new HttpError(400, "Invalid request URL.");
     const url = new URL(request.url, "http://localhost");
+    const addConnectionRequest = request.method === "POST" && url.pathname.endsWith("/api/connections");
     const read = request.method === "GET" || request.method === "HEAD";
-    if (!read) {
+    if (!read && !addConnectionRequest) {
       response.setHeader("Allow", "GET, HEAD");
       throw new HttpError(405, "This viewer only supports read requests.");
     }
@@ -116,6 +117,22 @@ const server = createServer({ requestTimeout: 25000, maxHeaderSize: 16384 }, asy
       return sendJson(response, 200, { connections: [...connections.values()].map((connection) => connection.info) });
     }
     if (url.pathname === "/api/operations" && request.method === "GET") return sendJson(response, 200, operations);
+    if (addConnectionRequest) {
+      const body = await new Promise((resolve, reject) => {
+        let size = 0; const chunks = [];
+        request.on("data", (chunk) => { size += chunk.length; if (size > 8192) { request.destroy(); reject(new HttpError(413, "Connection details are too large.")); } else chunks.push(chunk); });
+        request.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+        request.on("error", reject);
+      });
+      let entry;
+      try { entry = JSON.parse(body); } catch { throw new HttpError(400, "Send the connection as JSON."); }
+      const id = String(entry.id || entry.name || "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+      const record = { id, name: entry.name || id, host: entry.host || "https://cloud.langfuse.com",
+        publicKey: entry.publicKey, secretKey: entry.secretKey, apiVersion: entry.apiVersion || "auto" };
+      try { addConnection(connections, record); }
+      catch (error) { throw new HttpError(400, error.message); }
+      return sendJson(response, 200, { connections: [...connections.values()].map((c) => c.info) });
+    }
     const route = /^\/api\/([a-zA-Z0-9_-]+)\/([a-z]+)$/.exec(url.pathname);
     if (route) {
       const [, id, resource] = route;

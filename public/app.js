@@ -571,12 +571,43 @@ function renderConnections() {
     el("p", "", "Set your project’s API keys and Cloud region in the server’s .env file, then restart the viewer."),
     codeBlock(".env", "LANGFUSE_HOST=https://cloud.langfuse.com\nLANGFUSE_PUBLIC_KEY=pk-lf-…\nLANGFUSE_SECRET_KEY=sk-lf-…"),
     el("p", "", "Use LANGFUSE_CONNECTIONS to configure additional projects. The README lists the settings and Cloud hosts."));
+  const save = button("Add project", null, null, "button primary");
+  save.type = "submit";
+  const feedback = el("p", "dim");
+  const addForm = el("form", "card stack",
+    el("h2", "", "Add a project"),
+    el("p", "", "Enter a project alias and its API keys. The keys are stored on the server and the project appears in the switcher."),
+    field("Alias", "name", "text", ""),
+    field("Public key", "publicKey", "text", "pk-lf-…"),
+    field("Secret key", "secretKey", "password", ""),
+    field("API host", "host", "text", "https://cloud.langfuse.com"),
+    el("div", "heading-actions", save),
+    feedback);
+  addForm.onsubmit = async event => {
+    event.preventDefault();
+    save.disabled = true;
+    feedback.replaceChildren();
+    try {
+      const response = await fetch("api/connections", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(addForm))),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Could not add the project.");
+      location.reload();
+    } catch (error) {
+      feedback.replaceChildren(el("p", "error-banner", error.message));
+    } finally {
+      save.disabled = false;
+    }
+  };
   main.replaceChildren(heading("Connections", [button("Test connection", "refresh", () => {
     connectionStatus = "loading";
     renderShell();
     renderConnections();
     loadProject();
-  })]), el("div", "stack", card, setup));
+  })]), el("div", "stack", card, addForm, setup));
 }
 
 let lastList;
