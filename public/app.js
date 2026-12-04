@@ -321,7 +321,12 @@ function tabs() {
 }
 const rangeOptions = [["1h", "Last hour"], ["24h", "Last 24 hours"], ["7d", "Last 7 days"], ["30d", "Last 30 days"], ["all", "All time"], ["custom", "Custom range"]];
 function queryFilters() {
-  const { range, from, to, limit, ...values } = filters;
+  const { range, from, to, limit, minCost, maxCost, ...values } = filters;
+  const amount = (value) => value === "" || value == null ? undefined : Number(value);
+  const costFilters = [];
+  if (Number.isFinite(amount(minCost))) costFilters.push({ type: "number", column: "totalCost", operator: ">=", value: amount(minCost) });
+  if (Number.isFinite(amount(maxCost))) costFilters.push({ type: "number", column: "totalCost", operator: "<=", value: amount(maxCost) });
+  if (costFilters.length) values.filter = JSON.stringify(costFilters);
   const relative = { "1h": 3600e3, "24h": 86400e3, "7d": 604800e3, "30d": 2592000e3 }[range];
   const date = (value) => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
   if (relative) {
@@ -357,7 +362,8 @@ function filterPanel() {
   const form = el("form", "filter-panel");
   form.hidden = true;
   const options = currentPage === "prompts" ? [["Label", "label"], ["Tag", "tag"]]
-    : [["Environment", "environment"], ...(isTracing() ? [["Model", "model"], ["User ID", "userId"], ["Session ID", "sessionId"]] : [])];
+    : [["Environment", "environment"], ...(isTracing() ? [["Model", "model"], ["User ID", "userId"], ["Session ID", "sessionId"],
+      ["Min cost ($)", "minCost"], ["Max cost ($)", "maxCost"]] : [])];
   for (const [text, key] of options) form.append(field(text, key, "text", filters[key] || ""));
   if (isTracing()) form.append(fieldSelect("Level", "level",
     [["", "Any level"], ["ERROR", "Error"], ["WARNING", "Warning"], ["DEFAULT", "Default"], ["DEBUG", "Debug"]], filters.level || ""));
