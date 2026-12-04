@@ -804,9 +804,10 @@ function markdownHtml(text) {
     .replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>");
   return "<p>" + html + "</p>";
 }
+const decodeEscapes = (text) => text.replace(/\\([nrt"\\])/g, (_, c) => ({ n: "\n", r: "", t: "\t", '"': '"', "\\": "\\" }[c]));
 function markdownBlock(value) {
   if (value == null) return null;
-  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  const text = decodeEscapes(typeof value === "string" ? value : JSON.stringify(value, null, 2));
   if (!text.trim()) return null;
   const view = el("div", "md-view");
   view.innerHTML = markdownHtml(text);
