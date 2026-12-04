@@ -129,7 +129,7 @@ const server = createServer({ requestTimeout: 25000, maxHeaderSize: 16384 }, asy
     let hostname;
     try { hostname = new URL("http://" + (request.headers.host || "")).hostname; }
     catch { throw new HttpError(400, "Invalid Host header."); }
-    if (!expectedAuth && hasLiveConnections() && !loopback.has(hostname)) throw new HttpError(403, "Use the local viewer address.");
+    if (!expectedAuth && hasLiveConnections() && !loopback.has(hostname) && env.TRUST_PROXY !== "1") throw new HttpError(403, "Use the local viewer address.");
     if (!request.url?.startsWith("/") || request.url.startsWith("//")) throw new HttpError(400, "Invalid request URL.");
     const url = new URL(request.url, "http://localhost");
     const read = request.method === "GET" || request.method === "HEAD";
