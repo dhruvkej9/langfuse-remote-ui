@@ -784,6 +784,28 @@ function codeBlock(title, value) {
     text ? iconButton("Copy " + title.toLowerCase(), "copy", () => copy(text), "icon-button plain small") : null),
     el("pre", "", clipped ? text.slice(0, 200000) + "\n… (display truncated)" : text ?? "—"));
 }
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function markdownHtml(text) {
+  let html = escapeHtml(text).replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, body) => "<pre class=\"md-code\">" + body + "</pre>");
+  html = html.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/^###### (.*)$/gm, "<h6>$1</h6>").replace(/^##### (.*)$/gm, "<h5>$1</h5>")
+    .replace(/^#### (.*)$/gm, "<h4>$1</h4>").replace(/^### (.*)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.*)$/gm, "<h2>$1</h2>").replace(/^# (.*)$/gm, "<h1>$1</h1>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+    .replace(/^\s*[-*] (.*)$/gm, "<li>$1</li>").replace(/^\s*(\d+)\. (.*)$/gm, "<li>$2</li>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer noopener">$1</a>')
+    .replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, "<ul>$1</ul>")
+    .replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>");
+  return "<p>" + html + "</p>";
+}
+function markdownBlock(value) {
+  if (value == null) return null;
+  const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+  if (!text.trim()) return null;
+  const view = el("div", "md-view");
+  view.innerHTML = markdownHtml(text);
+  return view;
+}
 function formatPayload(value) {
   if (typeof value !== "string" || value.length > 200000 || !/^[\s]*[\[{]/.test(value)) return value;
   try { return JSON.parse(value); }
@@ -874,7 +896,20 @@ function record(row, isTrace = false) {
     ["Scores", isTrace && row.scores?.length ? row.scores : null]]) {
     if (value != null) fields.push({title, value, collapsed: true});
   }
-  return el("div", "", detailMetrics(attrs), detailFields(fields, copy));
+  const mdView = el("div", "card stack");
+  mdView.hidden = true;
+  for (const [title, value] of [["Input", row.input], ["Output", row.output]]) {
+    const block = markdownBlock(value);
+    if (!block) continue;
+    mdView.append(el("h2", "", title), block,
+      codeBlock("Copy " + title.toLowerCase(), typeof value === "string" ? value : JSON.stringify(value, null, 2)));
+  }
+  const mdToggle = mdView.childElementCount ? button("Markdown view", "code", () => {
+    mdView.hidden = !mdView.hidden;
+    mdToggle.setAttribute("aria-pressed", String(!mdView.hidden));
+  }, "button plain small") : null;
+  if (mdToggle) mdToggle.setAttribute("aria-pressed", "false");
+  return el("div", "", detailMetrics(attrs), mdToggle ? el("div", "heading-actions", mdToggle) : null, mdView, detailFields(fields, copy));
 }
 
 function renderTrace(detail, data, controller) {
