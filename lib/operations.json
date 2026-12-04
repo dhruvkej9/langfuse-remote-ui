@@ -1,0 +1,1998 @@
+[
+  {
+    "method": "GET",
+    "path": "/annotation-queues",
+    "description": "Get all annotation queues",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/annotation-queues/{queueId}",
+    "description": "Get an annotation queue by ID",
+    "params": [
+      {
+        "name": "queueId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/annotation-queues/{queueId}/items",
+    "description": "Get items for a specific annotation queue",
+    "params": [
+      {
+        "name": "queueId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/annotation-queues/{queueId}/items/{itemId}",
+    "description": "Get a specific item from an annotation queue",
+    "params": [
+      {
+        "name": "queueId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "itemId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/comments",
+    "description": "Get all comments",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "objectType",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "objectId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "authorUserId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/comments/{commentId}",
+    "description": "Get a comment by id",
+    "params": [
+      {
+        "name": "commentId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/dataset-items",
+    "description": "Get dataset items. Optionally specify a version to get the items as they existed at that point in time.",
+    "params": [
+      {
+        "name": "datasetName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sourceTraceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sourceObservationId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/dataset-items/{id}",
+    "description": "Get a dataset item",
+    "params": [
+      {
+        "name": "id",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/datasets",
+    "description": "Get all datasets",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/datasets/{datasetName}",
+    "description": "Get a dataset",
+    "params": [
+      {
+        "name": "datasetName",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/evaluation-rules",
+    "description": "List evaluation rules in newest-first creation order.",
+    "params": [
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/evaluation-rules/{evaluationRuleId}",
+    "description": "Get one evaluation rule, including a legacy trace or dataset rule, by its stable identifier.",
+    "params": [
+      {
+        "name": "evaluationRuleId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/evaluators",
+    "description": "List evaluators in newest-first creation order.",
+    "params": [
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/evaluators/{evaluatorId}",
+    "description": "Get one evaluator by its stable identifier.",
+    "params": [
+      {
+        "name": "evaluatorId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/evaluators/{evaluatorId}/versions",
+    "description": "List an evaluator's version history in newest-first order.",
+    "params": [
+      {
+        "name": "evaluatorId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/experiments",
+    "description": "List experiments with cursor-based pagination. Results are ordered by",
+    "params": [
+      {
+        "name": "fields",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "scoreLimit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "fromStartTime",
+        "location": "query",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "toStartTime",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "id",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "datasetId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/experiment-items",
+    "description": "List experiment items with cursor-based pagination. Use this endpoint",
+    "params": [
+      {
+        "name": "fields",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "scoreLimit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "fromStartTime",
+        "location": "query",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "toStartTime",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "experimentId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "experimentName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "experimentItemId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "datasetId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/metrics",
+    "description": "Get metrics from the Langfuse project using a query object. V2 endpoint with optimized performance.",
+    "params": [
+      {
+        "name": "query",
+        "location": "query",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/models",
+    "description": "Get all models",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/models/{id}",
+    "description": "Get a model",
+    "params": [
+      {
+        "name": "id",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/observations",
+    "description": "Get a list of observations with cursor-based pagination and flexible field selection.",
+    "params": [
+      {
+        "name": "fields",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "expandMetadata",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "parseIoAsJson",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "userId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sessionId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "traceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "level",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "parentObservationId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "isRootObservation",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "environment",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "fromStartTime",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toStartTime",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/prompts/{promptName}",
+    "description": "Get a prompt",
+    "params": [
+      {
+        "name": "promptName",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "label",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "resolve",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v3/prompts",
+    "description": "Get a list of prompts with their latest version, production version and shared tags.",
+    "params": [
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "label",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "tag",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "fromUpdatedAt",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toUpdatedAt",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v2/prompts",
+    "description": "**Deprecated:** This endpoint will be removed in the next major Langfuse version. Use `GET /api/public/v3/prompts` instead.",
+    "params": [
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "label",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "tag",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "fromUpdatedAt",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toUpdatedAt",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/score-configs",
+    "description": "Get all score configs",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/score-configs/{configId}",
+    "description": "Get a score config",
+    "params": [
+      {
+        "name": "configId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/v3/scores",
+    "description": "Get a list of scores with a polymorphic `value` field (v3).",
+    "params": [
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "fields",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "id",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "dataType",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "configId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "queueId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "authorUserId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "value",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "valueMin",
+        "location": "query",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "valueMax",
+        "location": "query",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "traceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sessionId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "observationId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "experimentId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/skills",
+    "description": "List skills with metadata and timestamps from their latest version, shared tags, and the version assigned to production when present.",
+    "params": [
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "search",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "tag",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "fromUpdatedAt",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toUpdatedAt",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/skills/{skillName}",
+    "description": "Resolve a skill's metadata and file manifest by version or label. Defaults to the production label. Set includeContent to return file contents inline, or use each file's sha256Hash with getFileContents.",
+    "params": [
+      {
+        "name": "skillName",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "label",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "includeContent",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/skills/files/content",
+    "description": "Read a batch of text contents by canonical base64-encoded SHA-256 hashes.",
+    "params": [
+      {
+        "name": "sha256Hashes",
+        "location": "query",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/dashboard-widgets",
+    "description": "List dashboard widgets in the project, ordered by most recently",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/dashboard-widgets/{widgetId}",
+    "description": "Get a dashboard widget by id.",
+    "params": [
+      {
+        "name": "widgetId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/dashboards",
+    "description": "List dashboards in the project, ordered by most recently updated",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/dashboards/{dashboardId}",
+    "description": "Get a dashboard by id.",
+    "params": [
+      {
+        "name": "dashboardId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topic-maps",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "kind",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "enabled",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "status",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topic-maps/{mapId}",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "mapId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topic-facets",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "active",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topic-facets/{facetId}",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "facetId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topics",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapKind",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "facetId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "facetName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "orderBy",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topics/{topicStableId}",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "topicStableId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapKind",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topic-summaries",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapKind",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "facetId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "facetName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "topicStableId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "topicName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "traceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "state",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "assignmentStatus",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "truncateSummaries",
+        "location": "query",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "orderBy",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/unstable/topic-assignments",
+    "description": "Unstable: Topics is in public beta. The shape may change without notice.",
+    "params": [
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "mapKind",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "facetId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "facetName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "topicStableId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "topicName",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "traceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "orderBy",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "cursor",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": false
+  },
+  {
+    "method": "GET",
+    "path": "/datasets/{datasetName}/runs/{runName}",
+    "description": "Get a dataset run and its items",
+    "params": [
+      {
+        "name": "datasetName",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "runName",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/datasets/{datasetName}/runs",
+    "description": "Get dataset runs",
+    "params": [
+      {
+        "name": "datasetName",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/metrics",
+    "description": "Get metrics from the Langfuse project using a query object.",
+    "params": [
+      {
+        "name": "query",
+        "location": "query",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/observations/{observationId}",
+    "description": "Get a observation",
+    "params": [
+      {
+        "name": "observationId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/observations",
+    "description": "Get a list of observations",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "userId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "traceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "level",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "parentObservationId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "fromStartTime",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toStartTime",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/v2/scores",
+    "description": "Get a list of scores (supports both trace and session scores)",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "userId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "source",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "operator",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "value",
+        "location": "query",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "scoreIds",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "configId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sessionId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "datasetRunId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "traceId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "queueId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "dataType",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "traceTags",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/v2/scores/{scoreId}",
+    "description": "Get a score (supports both trace and session scores)",
+    "params": [
+      {
+        "name": "scoreId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/sessions",
+    "description": "Get sessions",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/sessions/{sessionId}",
+    "description": "Get a session. Please note that `traces` on this endpoint are not paginated, if you plan to fetch large sessions, consider `GET /api/public/traces?sessionId=<sessionId>`",
+    "params": [
+      {
+        "name": "sessionId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/traces/{traceId}",
+    "description": "Get a specific trace",
+    "params": [
+      {
+        "name": "traceId",
+        "location": "path",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  },
+  {
+    "method": "GET",
+    "path": "/traces",
+    "description": "Get list of traces",
+    "params": [
+      {
+        "name": "page",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "limit",
+        "location": "query",
+        "required": false,
+        "type": "integer"
+      },
+      {
+        "name": "userId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sessionId",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "fromTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toTimestamp",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "orderBy",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "tags",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "version",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "release",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "environment",
+        "location": "query",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "fields",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filter",
+        "location": "query",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "legacy": true
+  }
+]

@@ -1,3 +1,4 @@
+import {operations} from "./lib/explorer.mjs";
 import { createServer } from "node:http";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
@@ -8,21 +9,27 @@ import { createLangfuse, HttpError } from "./lib/langfuse.mjs";
 const env = process.env;
 const bind = env.BIND_HOST || "127.0.0.1";
 const port = Number(env.PORT || 3000);
+const basePath = (env.BASE_PATH || "").replace(/\/+$/, "");
+if (basePath && !/^([/][a-zA-Z0-9_-]+)+$/.test(basePath)) {
+  throw new Error("BASE_PATH must be a URL path such as /langfuse.");
+}
 const password = env.VIEWER_PASSWORD;
 const username = env.VIEWER_USERNAME || "viewer";
 const assets = new Map([
   ["/app.js", "text/javascript; charset=utf-8"], ["/styles.css", "text/css; charset=utf-8"],
+  ["/upstream.js", "text/javascript; charset=utf-8"], ["/upstream.css", "text/css; charset=utf-8"],
+  ["/upstream-utilities.css", "text/css; charset=utf-8"],
   ["/icon.svg", "image/svg+xml"],
   ["/fonts/IBMPlexSans-Variable.woff2", "font/woff2"], ["/fonts/IBMPlexMono-Regular.woff2", "font/woff2"],
 ]);
-const pages = new Set(["/", "/home", "/traces", "/observations", "/sessions", "/prompts", "/scores", "/connections"]);
-const resources = new Set(["project", "traces", "trace", "observations", "observation", "sessions", "session", "prompts", "prompt", "metrics", "scores"]);
+const pages = new Set(["/", "/home", "/traces", "/observations", "/sessions", "/prompts", "/scores", "/explorer", "/connections"]);
+const resources = new Set(["project", "traces", "trace", "observations", "observation", "sessions", "session", "prompts", "prompt", "metrics", "scores", "explore"]);
 const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 const publicRoot = new URL("./public/", import.meta.url);
 const index = await readFile(new URL("index.html", publicRoot));
 
 function addConnection(connections, entry) {
-  const { id, name, publicKey, secretKey, apiVersion = "auto", promptWrites = false } = entry;
+  const { id, name, publicKey, secretKey, apiVersion = "auto" } = entry;
   if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,40}$/.test(id) || connections.has(id)) {
     throw new Error("Each connection needs a unique alphanumeric id.");
   }
@@ -39,7 +46,7 @@ function addConnection(connections, entry) {
   }
   if (!["auto", "v1", "v2"].includes(apiVersion)) throw new Error("Invalid Langfuse API version. Use auto, v1, or v2.");
   const host = url.href.replace(/\/+$/, "");
-  const info = { id, name: String(name || id), host, apiVersion, promptWrites: promptWrites === true, demo: false };
+  const info = { id, name: String(name || id), host, apiVersion, demo: false };
   connections.set(id, { info, dispatch: createLangfuse({ ...info, publicKey, secretKey }) });
 }
 
@@ -50,12 +57,12 @@ function loadConnections() {
     id: "default", name: env.LANGFUSE_PROJECT_NAME || "Langfuse Cloud",
     host: env.LANGFUSE_HOST || "https://cloud.langfuse.com",
     publicKey: env.LANGFUSE_PUBLIC_KEY, secretKey: env.LANGFUSE_SECRET_KEY,
-    apiVersion: env.LANGFUSE_API_VERSION, promptWrites: env.LANGFUSE_PROMPT_WRITES === "1",
+    apiVersion: env.LANGFUSE_API_VERSION,
   });
   const connections = new Map();
   for (const entry of entries) addConnection(connections, entry);
   if (!connections.size) {
-    connections.set("demo", { info: { id: "demo", name: "LLM Observability", demo: true, promptWrites: false }, dispatch: demo });
+    connections.set("demo", { info: { id: "demo", name: "LLM Observability", demo: true }, dispatch: demo });
   } else if (!password && !loopback.has(bind)) {
     throw new Error("Set VIEWER_PASSWORD to bind a live connection to a non-loopback address.");
   }
@@ -71,50 +78,6 @@ let active = 0;
 function sendJson(response, status, body) {
   response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
   response.end(JSON.stringify(body));
-}
-
-async function readBody(request) {
-  if (request.headers["content-type"]?.split(";")[0].trim() !== "application/json") {
-    throw new HttpError(415, "Send a JSON request.");
-  }
-  const bytes = [];
-  let size = 0;
-  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
-    size += chunk.byteLength;
-    if (size > 256 * 1024) {
-      request.resume();
-      throw new HttpError(413, "The prompt request exceeds 256 KB.");
-    }
-    bytes.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(bytes).toString("utf8"));
-  } catch {
-    throw new HttpError(400, "Invalid JSON request.");
-  }
-}
-
-function validateBody(resource, body) {
-  if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Expected a JSON object.");
-  const strings = (value) => Array.isArray(value) && value.every((item) => typeof item === "string" && item.length > 0);
-  if (resource === "prompt") {
-    const { newLabels = [], removeLabels = [] } = body;
-    if (!strings(newLabels) || !strings(removeLabels) || [...newLabels, ...removeLabels].includes("latest")) {
-      throw new HttpError(400, "Supply valid labels. Langfuse manages the latest label.");
-    }
-    return { newLabels, removeLabels };
-  }
-  const { name, type, prompt, config = {}, tags = [], labels = [], commitMessage } = body;
-  if (typeof name !== "string" || !name.trim() || name.length > 255 || name === "." || name === "..") {
-    throw new HttpError(400, "Enter a prompt name of 1 to 255 characters.");
-  }
-  const validContent = type === "text" ? typeof prompt === "string" : type === "chat" && Array.isArray(prompt);
-  if (!validContent || !config || typeof config !== "object" || Array.isArray(config) ||
-      !strings(tags) || !strings(labels) || labels.includes("latest") ||
-      (commitMessage !== undefined && typeof commitMessage !== "string")) {
-    throw new HttpError(400, "Check the prompt, configuration, tags, and labels.");
-  }
-  return { name: name.trim(), type, prompt, config, tags, labels, commitMessage };
 }
 
 const server = createServer({ requestTimeout: 25000, maxHeaderSize: 16384 }, async (request, response) => {
@@ -133,40 +96,39 @@ const server = createServer({ requestTimeout: 25000, maxHeaderSize: 16384 }, asy
     if (!request.url?.startsWith("/") || request.url.startsWith("//")) throw new HttpError(400, "Invalid request URL.");
     const url = new URL(request.url, "http://localhost");
     const read = request.method === "GET" || request.method === "HEAD";
-    if (url.pathname === "/api/connect" && request.method === "POST") {
-      if (connections.size >= 20) throw new HttpError(429, "Too many connections configured.");
-      const body = await readBody(request);
-      const id = String(body.id || "live-" + Date.now().toString(36)).toLowerCase();
-      try {
-        addConnection(connections, { id, name: body.name, host: body.host, publicKey: body.publicKey, secretKey: body.secretKey });
-      } catch (error) {
-        throw new HttpError(400, error.message);
+    if (!read) {
+      response.setHeader("Allow", "GET, HEAD");
+      throw new HttpError(405, "This viewer only supports read requests.");
+    }
+    if (basePath) {
+      if (url.pathname === basePath) {
+        response.writeHead(308, { location: basePath + "/" + url.search });
+        return response.end();
       }
-      return sendJson(response, 200, { connections: [...connections.values()].map((connection) => connection.info) });
+      if (!url.pathname.startsWith(basePath + "/")) throw new HttpError(404, "Page not found.");
+      url.pathname = url.pathname.slice(basePath.length);
+    }
+    if (request.method === "HEAD" && url.pathname.startsWith("/api/")) {
+      response.setHeader("Allow", "GET");
+      throw new HttpError(405, "Use GET for this API.");
     }
     if (url.pathname === "/api/config" && request.method === "GET") {
       return sendJson(response, 200, { connections: [...connections.values()].map((connection) => connection.info) });
     }
+    if (url.pathname === "/api/operations" && request.method === "GET") return sendJson(response, 200, operations);
     const route = /^\/api\/([a-zA-Z0-9_-]+)\/([a-z]+)$/.exec(url.pathname);
     if (route) {
       const [, id, resource] = route;
       const connection = connections.get(id);
       if (!connection || !resources.has(resource)) throw new HttpError(404, "Unknown connection or resource.");
-      const write = (resource === "prompts" && request.method === "POST") ||
-        (resource === "prompt" && request.method === "PATCH");
-      if (request.method !== "GET" && !write) throw new HttpError(405, "Method not supported.");
-      if (write && !connection.info.promptWrites) throw new HttpError(403, "Prompt writes are disabled for this connection.");
-      if (write && request.headers.origin && !["http://" + request.headers.host, "https://" + request.headers.host].includes(request.headers.origin)) {
-        throw new HttpError(403, "Cross-origin prompt writes are blocked.");
-      }
+      if (resource === "explore" && connection.info.demo) throw new HttpError(400, "Select a live connection to run an API operation.");
       if (active >= 12) throw new HttpError(503, "The viewer is busy. Retry shortly.");
       active++;
       const controller = new AbortController();
       response.once("close", () => controller.abort());
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]);
       try {
-        const body = write ? validateBody(resource, await readBody(request)) : undefined;
-        const data = await connection.dispatch(resource, url.searchParams, request.method, body, signal);
+        const data = await connection.dispatch(resource, url.searchParams, signal);
         if (!response.destroyed) return sendJson(response, 200, data);
       } finally {
         active--;

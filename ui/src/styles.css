@@ -1,0 +1,101 @@
+@import "tailwindcss/theme.css" layer(theme);
+@source "./";
+@scope (.lf-embed) { @tailwind utilities; }
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-muted: var(--quiet);
+  --color-muted-foreground: var(--muted);
+  --color-surface: var(--sunken);
+  --color-border: var(--line);
+  --color-border-contrast: var(--line-strong);
+  --color-accent: var(--selected);
+  --color-primary: var(--strong);
+  --color-foreground-secondary: var(--muted);
+  --color-surface-section: var(--quiet);
+  --color-sidebar-foreground: var(--fg);
+  --color-sidebar-accent: var(--quiet);
+  --color-sidebar-accent-foreground: var(--strong);
+  --color-sidebar-ring: var(--accent);
+  --color-ring: var(--accent);
+
+  --color-muted-gray: var(--quiet);
+  --color-observation-trace: var(--lf-observation-trace);
+  --color-observation-trace-fill: var(--lf-observation-trace-fill);
+  --color-observation-span: var(--lf-observation-span);
+  --color-observation-span-fill: var(--lf-observation-span-fill);
+  --color-observation-generation: var(--lf-observation-generation);
+  --color-observation-generation-fill: var(--lf-observation-generation-fill);
+  --color-observation-event: var(--lf-observation-event);
+  --color-observation-event-fill: var(--lf-observation-event-fill);
+  --color-observation-agent: var(--lf-observation-agent);
+  --color-observation-agent-fill: var(--lf-observation-agent-fill);
+  --color-observation-evaluator: var(--lf-observation-evaluator);
+  --color-observation-evaluator-fill: var(--lf-observation-evaluator-fill);
+  --color-observation-tool: var(--lf-observation-tool);
+  --color-observation-tool-fill: var(--lf-observation-tool-fill);
+  --color-observation-chain: var(--lf-observation-chain);
+  --color-observation-chain-fill: var(--lf-observation-chain-fill);
+  --color-observation-retriever: var(--lf-observation-retriever);
+  --color-observation-retriever-fill: var(--lf-observation-retriever-fill);
+  --color-observation-embedding: var(--lf-observation-embedding);
+  --color-observation-embedding-fill: var(--lf-observation-embedding-fill);
+  --color-observation-guardrail: var(--lf-observation-guardrail);
+  --color-observation-guardrail-fill: var(--lf-observation-guardrail-fill);
+}
+.lf-embed{display:block;min-width:0}.lf-embed button{background:transparent;border:0;padding:0}.lf-timeline{width:100%;height:clamp(260px,58vh,650px)}
+
+:root {
+  --lf-observation-trace: oklch(68% 0.15 163);
+  --lf-observation-trace-fill: oklch(61% 0.2 163);
+  --lf-observation-span: oklch(68% 0.15 265);
+  --lf-observation-span-fill: oklch(61% 0.2 265);
+  --lf-observation-generation: oklch(68% 0.15 335);
+  --lf-observation-generation-fill: oklch(61% 0.2 335);
+  --lf-observation-event: oklch(68% 0.15 115);
+  --lf-observation-event-fill: oklch(61% 0.2 115);
+  --lf-observation-agent: oklch(68% 0.15 310);
+  --lf-observation-agent-fill: oklch(61% 0.2 310);
+  --lf-observation-evaluator: oklch(68% 0.15 285);
+  --lf-observation-evaluator-fill: oklch(61% 0.2 285);
+  --lf-observation-tool: oklch(68% 0.15 55);
+  --lf-observation-tool-fill: oklch(61% 0.2 55);
+  --lf-observation-chain: oklch(68% 0.15 0);
+  --lf-observation-chain-fill: oklch(61% 0.2 0);
+  --lf-observation-retriever: oklch(68% 0.15 145);
+  --lf-observation-retriever-fill: oklch(61% 0.2 145);
+  --lf-observation-embedding: oklch(68% 0.15 85);
+  --lf-observation-embedding-fill: oklch(61% 0.2 85);
+  --lf-observation-guardrail: oklch(68% 0.15 25);
+  --lf-observation-guardrail-fill: oklch(61% 0.2 25);
+}
+[data-theme=dark] {
+  --lf-observation-trace: oklch(75% 0.1 163);
+  --lf-observation-trace-fill: oklch(50% 0.11 163);
+  --lf-observation-span: oklch(75% 0.1 265);
+  --lf-observation-span-fill: oklch(50% 0.11 265);
+  --lf-observation-generation: oklch(75% 0.1 335);
+  --lf-observation-generation-fill: oklch(50% 0.11 335);
+  --lf-observation-event: oklch(75% 0.1 115);
+  --lf-observation-event-fill: oklch(50% 0.11 115);
+  --lf-observation-agent: oklch(75% 0.1 310);
+  --lf-observation-agent-fill: oklch(50% 0.11 310);
+  --lf-observation-evaluator: oklch(75% 0.1 285);
+  --lf-observation-evaluator-fill: oklch(50% 0.11 285);
+  --lf-observation-tool: oklch(75% 0.1 55);
+  --lf-observation-tool-fill: oklch(50% 0.11 55);
+  --lf-observation-chain: oklch(75% 0.1 0);
+  --lf-observation-chain-fill: oklch(50% 0.11 0);
+  --lf-observation-retriever: oklch(75% 0.1 145);
+  --lf-observation-retriever-fill: oklch(50% 0.11 145);
+  --lf-observation-embedding: oklch(75% 0.1 85);
+  --lf-observation-embedding-fill: oklch(50% 0.11 85);
+  --lf-observation-guardrail: oklch(75% 0.1 25);
+  --lf-observation-guardrail-fill: oklch(50% 0.11 25);
+}
+
+.lf-navigation ul{list-style:none;margin:0;padding-inline:0}
+.lf-navigation a{text-decoration:none}
+.lf-detail-fields pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.lf-detail-fields .json-view{font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere}

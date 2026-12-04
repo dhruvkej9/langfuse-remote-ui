@@ -1,3 +1,4 @@
+import { dataTable, observationTree, observationTimeline, projectNavigation, detailTitle, detailFields, detailMetrics } from "./upstream.js";
 const paths = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   home: '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/>',
@@ -96,13 +97,14 @@ const sidebar = document.querySelector("#sidebar");
 const topbar = document.querySelector("#topbar");
 const pages = {
   home: "Home", traces: "Tracing", observations: "Tracing", sessions: "Sessions",
-  prompts: "Prompts", scores: "Scores", connections: "Connections",
+  prompts: "Prompts", scores: "Scores", explorer: "API explorer", connections: "Connections",
 };
 const navGroups = [
   ["", [["home", "Home", "home"]]],
   ["Observability", [["traces", "Tracing", "tracing"], ["sessions", "Sessions", "clock"]]],
   ["Context management", [["prompts", "Prompts", "prompt"]]],
   ["Evaluation", [["scores", "Scores", "score"]]],
+  ["Project", [["explorer", "API explorer", "list"]]],
 ];
 const defaultFilters = () => ({ range: "24h", limit: "25" });
 let connections = [];
@@ -143,7 +145,7 @@ const shortId = (value) => value?.length > 14 ? value.slice(0, 12) + "…" : val
 const projectName = () => project?.name || connection?.name || "Langfuse";
 const isTracing = () => currentPage === "traces" || currentPage === "observations";
 
-const BASE = location.pathname.replace(/\/[^/]*$/, "");
+const BASE = new URL(".", import.meta.url).pathname.replace(/\/$/, "");
 function route(pageName, options = {}) {
   const params = new URLSearchParams();
   if (connection && connection.id !== connections[0]?.id) params.set("c", connection.id);
@@ -173,9 +175,7 @@ async function api(resource, params = {}, options = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== null && value !== "") query.set(key, value);
   const response = await fetch("api/" + encodeURIComponent(connection.id) + "/" + resource + (query.size ? "?" + query : ""), {
-    signal: options.signal, method: options.method || "GET",
-    headers: options.body ? { "content-type": "application/json" } : undefined,
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Request failed.");
@@ -214,12 +214,8 @@ function renderShell() {
     el("span", "project-title", projectName(), el("span", "project-subtitle", connection.demo ? "Demo project" : "Langfuse project")),
     icon("down"), chosen));
   const navigation = document.querySelector("#navigation");
-  navigation.replaceChildren(...navGroups.map(([section, items]) => el("div", "nav-group",
-    section ? el("div", "nav-title", section) : null, items.map(([name, title, glyph]) => {
-      const item = link(title, route(name), "nav-link", glyph);
-      if (name === currentPage || (name === "traces" && isTracing())) item.setAttribute("aria-current", "page");
-      return item;
-    }))));
+  navigation.replaceChildren(projectNavigation(navGroups,
+    name => name === currentPage || (name === "traces" && isTracing()), route, icon));
   const settings = document.querySelector("#settings-link");
   settings.href = route("connections");
   settings.replaceChildren(icon("settings"), "Connections");
@@ -295,7 +291,7 @@ document.addEventListener("click", (event) => {
   const anchor = event.target.closest("a[href]");
   if (!anchor || anchor.target || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const target = new URL(anchor.href);
-  if (target.origin !== location.origin || !Object.hasOwn(pages, target.pathname.slice(1))) return;
+  if (target.origin !== location.origin || !target.pathname.startsWith(BASE + "/") || !Object.hasOwn(pages, target.pathname.slice(BASE.length + 1))) return;
   event.preventDefault();
   go(target.pathname + target.search);
 });
@@ -391,10 +387,41 @@ function filterPanel() {
   return form;
 }
 
+function viewPicker() {
+  const key = JSON.stringify(["views", connection.id, currentPage]);
+  let views;
+  try { views = JSON.parse(saved.get(key) || "[]"); } catch { views = []; }
+  if (!Array.isArray(views)) views = [];
+  const options = [["", "Views"], ["default", "Reset view"], ...views.map((item, i) => [String(i), item.name]), ["save", "Save current view…"]];
+  if (views.length) options.push(["delete", "Delete saved view…"]);
+  return selectControl("Saved views", options, "", (value) => {
+    if (value === "save") {
+      editorDialog("Save current view", [field("View name", "name")], "Save", async ({name}) => {
+        name = name.trim();
+        if (!name) throw new Error("Enter a view name.");
+        views = views.filter(item => item.name !== name);
+        views.push({name, filters: {...filters}, columns: [...hiddenColumns]});
+        saved.set(key, JSON.stringify(views));
+        renderPage();
+      });
+    } else if (value === "delete") {
+      editorDialog("Delete saved view", [fieldSelect("View", "index", views.map((item, i) => [String(i), item.name]), "0")], "Delete", async ({index}) => {
+        views.splice(Number(index), 1);
+        saved.set(key, JSON.stringify(views));
+        renderPage();
+      });
+    } else if (value) {
+      const selection = value === "default" ? null : views[Number(value)];
+      filters = {...defaultFilters(), ...selection?.filters};
+      hiddenColumns = new Set(selection?.columns || []);
+      renderPage();
+    }
+  });
+}
 function renderPage() {
+  if (currentPage === "explorer") return renderExplorer();
   if (currentPage === "connections") return renderConnections();
   const actions = [iconButton("Refresh", "refresh", () => refresh())];
-  if (currentPage === "prompts" && connection.promptWrites) actions.unshift(button("New prompt", "plus", () => promptEditor(), "button primary"));
   const help = isTracing() ? "https://langfuse.com/docs/observability/data-model" :
     currentPage === "prompts" ? "https://langfuse.com/docs/prompt-management/overview" : undefined;
   const tableColumns = columnsFor(currentPage);
@@ -441,7 +468,7 @@ function renderPage() {
   const right = el("div", "toolbar-group");
   if (currentPage !== "prompts") {
     const ranges = currentPage === "home" ? rangeOptions.filter(([value]) => value !== "all") : rangeOptions;
-    right.append(selectControl("Time range", ranges, filters.range, (value) => {
+    actions.unshift(selectControl("Time range", ranges, filters.range, (value) => {
       filters.range = value;
       panel.querySelector("[name=from]").parentElement.hidden = value !== "custom";
       panel.querySelector("[name=to]").parentElement.hidden = value !== "custom";
@@ -457,7 +484,15 @@ function renderPage() {
       columns.setAttribute("aria-expanded", String(!columnPanel.hidden));
     });
     columns.setAttribute("aria-expanded", "false");
-    right.append(columns);
+    const densityKey = "row-height-" + currentPage;
+    const sizes = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
+    const storedSize = saved.get(densityKey);
+    const size = sizes.some(([key]) => key === storedSize) ? storedSize : "s";
+    main.dataset.rowHeight = size;
+    right.append(viewPicker(), selectControl("Row height", sizes, size, (value) => {
+      saved.set(densityKey, value);
+      main.dataset.rowHeight = value;
+    }), columns);
   }
   summaryNote = el("p", "dataset-caption");
   summaryNote.hidden = true;
@@ -467,35 +502,70 @@ function renderPage() {
   refresh();
 }
 
+async function renderExplorer() {
+  const controller = new AbortController();
+  listController = controller;
+  main.replaceChildren(heading("API explorer"));
+  try {
+    const response = await fetch("api/operations", {signal: controller.signal});
+    if (!response.ok) throw new Error("Could not load the API catalog.");
+    const operations = await response.json();
+    if (controller.signal.aborted) return;
+    const select = el("select");
+    select.setAttribute("aria-label", "API operation");
+    for (const [i, op] of operations.entries()) {
+      const option = el("option", "", op.method + " " + op.path + (op.legacy ? " (legacy)" : ""));
+      option.value = String(i);
+      select.append(option);
+    }
+    const fields = el("div", "stack");
+    const output = el("div");
+    const form = el("form", "card stack", el("label", "field", "Project API operation", select), fields);
+    function configure() {
+      const op = operations[Number(select.value)];
+      const key = op.method + " " + op.path;
+      const inputs = op.params.map(param => {
+        const input = field(param.name + (param.required ? " *" : ""), param.name, "text", param.name === "limit" ? "25" : "");
+        input.querySelector("input").required = param.required;
+        return input;
+      });
+      const execute = button("Run query", null, null, "button primary");
+      execute.type = "submit";
+      execute.disabled = connection.demo;
+      const reason = connection.demo ? "Select a live Langfuse connection to execute requests." : "";
+      const params = el("div", "properties", inputs);
+      fields.replaceChildren(el("p", "", op.description), params,
+        el("div", "heading-actions", execute, external("API reference", "https://api.reference.langfuse.com/")), el("p", "dim", reason));
+      output.replaceChildren();
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (execute.disabled) return;
+        execute.disabled = select.disabled = true;
+        try {
+          const values = Object.fromEntries(new FormData(form));
+          for (const param of op.params) if (param.type === "array" && values[param.name]) values[param.name] = JSON.parse(values[param.name]);
+          const data = await api("explore", {operation: key, params: JSON.stringify(values)}, {signal: controller.signal});
+          if (!controller.signal.aborted) output.replaceChildren(codeBlock("Response", data));
+        } catch (error) {
+          if (!controller.signal.aborted) output.replaceChildren(el("p", "error-banner", error.message));
+        } finally { execute.disabled = select.disabled = false; }
+      };
+    }
+    select.onchange = configure;
+    configure();
+    main.append(form, output);
+  } catch (error) {
+    if (!controller.signal.aborted) main.append(el("p", "error-banner", error.message));
+  }
+}
 function renderConnections() {
   if (currentPage !== "connections") return;
   const status = connection.demo ? "Demo project" : connectionStatus === "ok" ? "Connected" : connectionStatus === "error" ? "Connection failed" : "Connecting";
   const card = el("div", "card stack",
     el("div", "heading-actions", el("h2", "", projectName()), pill(status, connectionStatus === "error" ? "error" : connection.demo ? "warn" : "good")),
     properties([["Connection", connection.id], ["API host", connection.host], ["API version", connection.apiVersion],
-      ["Prompt access", connection.promptWrites ? "Read and write" : "Read only"], ["Project ID", project?.id]]));
+      ["Access", "Read only"], ["Project ID", project?.id]]));
   if (!connection.demo && project?.id) card.append(el("div", "", external("Open in Langfuse", connection.host + "/project/" + encodeURIComponent(project.id))));
-  const connectForm = el("form", "card stack",
-    el("h2", "", "Connect at runtime"),
-    el("p", "", "Keys stay in the server's memory until it restarts; nothing is written to disk."),
-    field("Label", "name", "text", ""),
-    field("API host", "host", "text", "https://cloud.langfuse.com"),
-    field("Public key", "publicKey", "password", ""),
-    field("Secret key", "secretKey", "password", ""));
-  const connectStatus = el("p", "", "");
-  const connectButton = el("button", "button", "Connect");
-  connectButton.type = "submit";
-  connectForm.append(el("div", "heading-actions", connectButton), connectStatus);
-  connectForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const body = Object.fromEntries(new FormData(connectForm));
-    connectStatus.textContent = "Connecting...";
-    const response = await fetch("api/connect", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) { connectStatus.textContent = data.error || "Connection failed."; return; }
-    connectStatus.textContent = "Connected. Reloading...";
-    setTimeout(() => location.reload(), 600);
-  });
   const setup = el("div", "card stack",
     el("h2", "", "Configure a connection"),
     el("p", "", "Set your project’s API keys and Cloud region in the server’s .env file, then restart the viewer."),
@@ -506,7 +576,7 @@ function renderConnections() {
     renderShell();
     renderConnections();
     loadProject();
-  })]), el("div", "stack", card, connectForm, setup));
+  })]), el("div", "stack", card, setup));
 }
 
 let lastList;
@@ -593,19 +663,7 @@ function columnsFor(name) {
   }
 }
 function table(rows, columns, hrefFor) {
-  const head = el("thead", "", el("tr", "", columns.map(([label, , align, glyph]) =>
-    el("th", align || "", glyph ? icon(glyph) : null, label)), el("th", "trailing", "")));
-  const body = el("tbody");
-  for (const row of rows) {
-    const href = hrefFor(row);
-    const tr = el("tr", href ? "clickable" : "", columns.map(([, render, align]) => el("td", align || "", render(row, href))));
-    if (href) tr.addEventListener("click", (event) => {
-      if (!event.target.closest("a,button") && !event.metaKey && !event.ctrlKey && !event.shiftKey && !window.getSelection()?.toString()) go(href);
-    });
-    tr.append(el("td", "trailing", href ? icon("chevron") : null));
-    body.append(tr);
-  }
-  return el("div", "table-frame", el("table", "", head, body));
+  return dataTable(rows, columns, hrefFor, go, icon);
 }
 function renderRows(data) {
   const label = currentPage === "traces" ? "traces" : currentPage;
@@ -705,13 +763,13 @@ function observationWindow(start) {
   if (!Number.isFinite(instant)) return {};
   return { from: new Date(instant - 1000).toISOString(), to: new Date(instant + 1000).toISOString() };
 }
-function drawerHeader(title, subtitle, actions = []) {
-  const header = el("header", "drawer-header", el("div", "",
-    el("div", "drawer-kicker", subtitle), el("div", "drawer-title-row", el("h2", "", title))),
+function drawerHeader(title, subtitle, actions = [], type) {
+  const entity = detailTitle(title, type || (subtitle.toLowerCase() === "trace" ? "TRACE" : undefined), undefined, true);
+  entity.id = "drawer-title";
+  return el("header", "drawer-header lf-detail-header",
+    el("div", "lf-detail-label", el("div", "drawer-kicker", subtitle), entity),
     el("div", "heading-actions", actions,
       iconButton("Close details", "close", closeDrawer, "icon-button plain")));
-  header.querySelector("h2").id = "drawer-title";
-  return header;
 }
 function closeDrawer() {
   go(route(currentPage), true);
@@ -759,7 +817,7 @@ async function openDetail(detail) {
     else {
       const obs = data.observation;
       drawer.replaceChildren(drawerHeader(obs.name || obs.id, "Observation",
-        obs.traceId ? [link("View trace", detailHref("trace", obs.traceId), "button", "trace")] : []),
+        obs.traceId ? [link("View trace", detailHref("trace", obs.traceId), "button", "trace")] : [], obs.type),
         el("div", "drawer-body padded", record(obs)));
     }
   } catch (error) {
@@ -777,64 +835,17 @@ function record(row, isTrace = false) {
     ["Prompt", row.promptName ? link(row.promptName + (row.promptVersion ? " · v" + row.promptVersion : ""),
       detailHref("prompt", row.promptName)) : null],
   ];
-  return el("div", "",
-    row.statusMessage ? el("div", "error-banner", row.statusMessage) : null,
-    properties(attrs), codeBlock("Input", formatPayload(row.input)), codeBlock("Output", formatPayload(row.output)),
-    row.metadata != null ? codeBlock("Metadata", row.metadata) : null,
-    row.modelParameters != null ? codeBlock("Model parameters", row.modelParameters) : null,
-    row.usageDetails || row.usage ? codeBlock("Usage breakdown", row.usageDetails || row.usage) : null,
-    row.costDetails ? codeBlock("Cost breakdown", row.costDetails) : null,
-    isTrace && row.scores?.length ? codeBlock("Scores", row.scores) : null);
-}
-function obsGlyph(type) {
-  return type === "GENERATION" || type === "EMBEDDING" ? "bolt" : type === "EVENT" ? "clock" : "box";
-}
-function buildTree(rows, selected, onSelect) {
-  const indexed = new Map(rows.map((row) => [row.id, { row, children: [] }]));
-  const roots = [];
-  for (const node of indexed.values()) {
-    const parent = indexed.get(node.row.parentObservationId);
-    if (parent && parent !== node) parent.children.push(node);
-    else roots.push(node);
+  const fields = [];
+  if (row.statusMessage) fields.push({title: "Status message", value: row.statusMessage, tone: row.level === "ERROR" ? "danger" : "warning"});
+  fields.push({title: "Input", value: formatPayload(row.input)}, {title: "Output", value: formatPayload(row.output)});
+  for (const [title, value] of [["Metadata", row.metadata], ["Model parameters", row.modelParameters],
+    ["Usage breakdown", row.usageDetails ?? row.usage], ["Cost breakdown", row.costDetails],
+    ["Scores", isTrace && row.scores?.length ? row.scores : null]]) {
+    if (value != null) fields.push({title, value, collapsed: true});
   }
-  const rendered = new Set();
-  const sorted = (nodes) => nodes.sort((a, b) => String(a.row.startTime).localeCompare(String(b.row.startTime)));
-  function renderNode(node, depth) {
-    if (rendered.has(node.row.id)) return null;
-    const row = node.row;
-    rendered.add(row.id);
-    const label = button(null, null, () => onSelect(row), "tree-button");
-    label.title = row.name || row.id;
-    if (selected === row.id) label.setAttribute("aria-current", "true");
-    label.append(el("span", "tree-btn-icon" + (row.level === "ERROR" ? " error" : ""), icon(obsGlyph(row.type))),
-      el("span", "tree-name", row.name || row.id), el("span", "mono", duration(rowLatency(row))));
-    const children = depth < 24 ? sorted(node.children).map((child) => renderNode(child, depth + 1)).filter(Boolean) : [];
-    return el("li", "", label, children.length ? el("ul", "tree", children) : null);
-  }
-  const tree = el("ul", "tree", sorted(roots).map((node) => renderNode(node, 0)).filter(Boolean));
-  for (const node of indexed.values()) if (!rendered.has(node.row.id)) tree.append(renderNode(node, 0));
-  return tree;
+  return el("div", "", detailMetrics(attrs), detailFields(fields, copy));
 }
-function renderTimeline(rows, onSelect) {
-  const canPlot = rows.filter((row) => Number.isFinite(Date.parse(row.startTime)));
-  if (!canPlot.length) return empty("No timeline data", "This trace does not contain observation timestamps.", "timeline");
-  const ordered = [...canPlot].sort((a, b) => Date.parse(a.startTime) - Date.parse(b.startTime));
-  const start = Date.parse(ordered[0].startTime);
-  const end = Math.max(...ordered.map((row) => Date.parse(row.endTime) || Date.parse(row.startTime)));
-  const width = Math.max(1, end - start);
-  return el("div", "timeline", ordered.map((row) => {
-    const left = (Date.parse(row.startTime) - start) / width * 1000;
-    const length = Math.max(1, ((Date.parse(row.endTime) || Date.parse(row.startTime)) - Date.parse(row.startTime)) / width * 1000);
-    const item = button(null, null, () => onSelect(row), "timeline-row");
-    item.title = (row.name || row.id) + " · " + duration(rowLatency(row));
-    const drawing = svg("svg", { viewBox: "0 0 1002 18", preserveAspectRatio: "none", "aria-hidden": "true" });
-    drawing.append(svg("rect", { width: 1002, height: 18, rx: 3, class: "timeline-grid" }),
-      svg("rect", { x: left, y: 3, width: Math.max(2, length), height: 12, rx: 2,
-        class: "timeline-bar" + (row.level === "ERROR" ? " error" : "") }));
-    item.append(el("span", "", row.name || row.id), drawing);
-    return item;
-  }));
-}
+
 function renderTrace(detail, data, controller) {
   const trace = data.trace;
   let rows = data.rows || [];
@@ -856,8 +867,9 @@ function renderTrace(detail, data, controller) {
   timelineToggle.setAttribute("aria-pressed", "false");
   const overview = trace ? button("Trace", "trace", () => select(undefined), "button plain small") : null;
 
+  const collapsed = new Set();
   function renderTree() {
-    treeZone.replaceChildren(buildTree(rows, selected?.id, select));
+    treeZone.replaceChildren(observationTree(rows, selected?.id, select, collapsed, duration));
   }
   function select(row) {
     selected = row;
@@ -871,7 +883,7 @@ function renderTrace(detail, data, controller) {
   async function renderContent() {
     contentController?.abort();
     if (inTimeline) {
-      body.replaceChildren(el("h3", "", "Execution timeline"), renderTimeline(rows, select));
+      body.replaceChildren(el("h3", "", "Execution timeline"), observationTimeline(rows, selected?.id, select));
       return;
     }
     if (!selected) {
@@ -884,10 +896,10 @@ function renderTrace(detail, data, controller) {
     }
     const detailLoad = new AbortController();
     contentController = detailLoad;
-    body.replaceChildren(el("h3", "", selected.name || selected.id), empty("Loading observation…", null, "box"));
+    body.replaceChildren(detailTitle(selected.name || selected.id, selected.type, selected.level), empty("Loading observation…", null, "box"));
     try {
       const value = await api("observation", { id: selected.id, traceId: detail.id, ...observationWindow(selected.startTime) }, { signal: detailLoad.signal });
-      if (!detailLoad.signal.aborted) body.replaceChildren(el("h3", "", selected.name || selected.id), record(value.observation));
+      if (!detailLoad.signal.aborted) body.replaceChildren(detailTitle(selected.name || selected.id, selected.type, selected.level), record(value.observation));
     } catch (error) {
       if (!detailLoad.signal.aborted) detailError(body, error, renderContent);
     }
@@ -990,13 +1002,11 @@ function renderPrompt(detail, prompt, meta) {
       }
     });
   const actions = [versionPicker];
-  if (connection.promptWrites) actions.push(button("New version", "plus", () => promptEditor(prompt), "button primary"));
   const labels = el("div", "heading-actions", (prompt.labels || []).slice(0, 20).map((value) => pill(value, value === "production" ? "good" : "outline")));
-  if (connection.promptWrites) labels.append(button("Edit labels", "tag", () => labelEditor(detail, prompt, meta), "button small"));
   drawer.replaceChildren(drawerHeader(prompt.name, "Prompt", actions),
     el("div", "drawer-body padded stack", labels,
       properties([["Type", prompt.type], ["Version", prompt.version], ["Tags", (prompt.tags || []).join(", ")], ["Commit message", prompt.commitMessage]]),
-      codeBlock("Prompt", prompt.prompt), codeBlock("Configuration", prompt.config ?? {})));
+      detailFields([{title: "Prompt", value: prompt.prompt}, {title: "Configuration", value: prompt.config ?? {}}], copy)));
 }
 function editorDialog(title, fields, submitText, submit) {
   const error = el("p", "error-banner");
@@ -1025,54 +1035,6 @@ function editorDialog(title, fields, submitText, submit) {
   editor.oncancel = (event) => { if (save.disabled) event.preventDefault(); };
   editor.showModal();
 }
-function textArea(label, name, value, large = false) {
-  const entry = el("textarea", large ? "large" : "");
-  entry.name = name;
-  entry.value = value;
-  return el("label", "field", label, entry);
-}
-const commaList = (value) => [...new Set(value.split(",").map((entry) => entry.trim()).filter(Boolean))];
-function parseField(value, message) {
-  try { return JSON.parse(value); }
-  catch { throw new Error(message); }
-}
-function promptEditor(base) {
-  const type = fieldSelect("Type", "type", [["text", "Text"], ["chat", "Chat (JSON messages)"]], base?.type || "text");
-  const nameField = field("Name", "name", "text", base?.name || "");
-  const entry = nameField.querySelector("input");
-  entry.required = true;
-  entry.maxLength = 255;
-  entry.readOnly = Boolean(base);
-  const content = typeof base?.prompt === "string" ? base.prompt : base?.prompt ? JSON.stringify(base.prompt, null, 2) : "";
-  const formFields = [nameField, type, textArea("Prompt", "prompt", content, true), textArea("Configuration (JSON)", "config", JSON.stringify(base?.config || {}, null, 2)),
-    field("Tags (comma separated)", "tags", "text", (base?.tags || []).join(", ")), field("Deployment labels (comma separated)", "labels"),
-    field("Commit message", "commitMessage")];
-  editorDialog(base ? "Create prompt version" : "Create prompt", formFields, "Create version", async (values) => {
-    const { name, type, prompt, config, tags, labels, commitMessage } = values;
-    const result = await api("prompts", {}, { method: "POST", body: {
-      name, type, prompt: type === "chat" ? parseField(prompt, "Enter chat messages as a JSON array.") : prompt,
-      config: parseField(config || "{}", "Enter a valid JSON configuration."), tags: commaList(tags), labels: commaList(labels),
-      commitMessage: commitMessage.trim() || undefined,
-    } });
-    toast("Prompt version created");
-    if (currentPage === "prompts") refresh();
-    const href = detailHref("prompt", result.name || name.trim());
-    if (location.pathname + location.search === href) openDetail(activeDetail);
-    else go(href);
-  });
-}
-function labelEditor(detail, prompt, meta) {
-  const labels = (prompt.labels || []).filter((value) => value !== "latest");
-  editorDialog("Edit version labels", [field("Deployment labels (comma separated)", "labels", "text", labels.join(", "))], "Save labels", async (values) => {
-    const updated = commaList(values.labels);
-    const value = await api("prompt", { name: detail.id, version: prompt.version }, { method: "PATCH",
-      body: { newLabels: updated.filter((label) => !labels.includes(label)), removeLabels: labels.filter((label) => !updated.includes(label)) } });
-    toast("Labels updated");
-    renderPrompt(detail, value, meta);
-    if (currentPage === "prompts") refresh(false);
-  });
-}
-
 try {
   const response = await fetch("api/config");
   const config = await response.json();
