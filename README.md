@@ -2,9 +2,19 @@
 
 An unofficial standalone viewer for Langfuse Cloud projects. It adapts the open-source Langfuse project navigation, tracing tables, observation tree, and visual theme to run on the public API. It uses one Node.js process, plain browser JavaScript, and zero runtime dependencies. There is no database, build step, worker, local sync, or background polling.
 
-## Start
+## Quick start
 
 Requires Node.js 22.21 or newer.
+
+```sh
+git clone https://github.com/dhruvkej9/langfuse-remote-ui.git
+cd langfuse-remote-ui
+npm start
+```
+
+Open `http://127.0.0.1:3000`. With no keys configured, the viewer starts in demo mode with a built-in sample project, so the whole interface can be explored before connecting anything.
+
+### Connect a live project
 
 ```sh
 cp .env.example .env
@@ -13,8 +23,8 @@ cp .env.example .env
 Put your project key pair in `.env` and select the region where the keys were issued.
 
 ```dotenv
-LANGFUSE_PUBLIC_KEY=pk-lf-your-project-key
-LANGFUSE_SECRET_KEY=sk-lf-your-project-secret
+LANGFUSE_PUBLIC_KEY=pk-lf-...-key
+LANGFUSE_SECRET_KEY=sk-lf-...cret
 LANGFUSE_HOST=https://cloud.langfuse.com
 ```
 
@@ -25,7 +35,7 @@ LANGFUSE_HOST=https://cloud.langfuse.com
 | Japan | `https://jp.cloud.langfuse.com` |
 | HIPAA | `https://hipaa.cloud.langfuse.com` |
 
-Run `npm start` and visit `http://127.0.0.1:3000`. On Windows, copy the example in File Explorer or run `Copy-Item .env.example .env` in PowerShell. Omit both keys to explore the built-in demo.
+Run `npm start` again to apply the new credentials. On Windows, copy the example in File Explorer or run `Copy-Item .env.example .env` in PowerShell.
 
 **Connections** in the sidebar shows the configured host, project, connection status, and a connection test. To apply credentials or configuration changes, restart the server.
 
@@ -65,10 +75,6 @@ Key pairs stay on the server and travel over HTTPS to the configured host using 
 ## Resource usage
 
 The viewer reads only one table page at a time and loads observation content when selected. It keeps no local data cache or on-disk replica. Langfuse responses are capped at 8 MiB, requests have a timeout, and the proxy accepts at most 12 concurrent API calls. Large trace trees load incrementally. If a single legacy trace or observation exceeds the response limit, use the Langfuse web UI to inspect it.
-
-## Publish the source on GitHub
-
-Extract the ZIP and upload the contents of the `langfuse-remote-ui` folder to the root of your repository. Include the dotfiles `.gitignore` and `.env.example`. Keep API keys and client data out of the repository. The Node.js server runs the viewer and keeps API credentials server-side.
 
 ## License and attribution
 
