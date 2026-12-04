@@ -21,6 +21,28 @@ const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 const publicRoot = new URL("./public/", import.meta.url);
 const index = await readFile(new URL("index.html", publicRoot));
 
+function addConnection(connections, entry) {
+  const { id, name, publicKey, secretKey, apiVersion = "auto", promptWrites = false } = entry;
+  if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,40}$/.test(id) || connections.has(id)) {
+    throw new Error("Each connection needs a unique alphanumeric id.");
+  }
+  if (typeof publicKey !== "string" || !publicKey.startsWith("pk-lf-") ||
+      typeof secretKey !== "string" || !secretKey.startsWith("sk-lf-")) {
+    throw new Error(`Connection "${id}" needs both Langfuse project API keys.`);
+  }
+  let url;
+  try { url = new URL(entry.host || "https://cloud.langfuse.com"); }
+  catch { throw new Error(`Connection "${id}" needs a valid API host URL.`); }
+  if (!(url.protocol === "https:" || (url.protocol === "http:" && loopback.has(url.hostname))) ||
+      url.username || url.password || url.search || url.hash) {
+    throw new Error(`Connection "${id}" needs an HTTPS API base URL without credentials or query parameters.`);
+  }
+  if (!["auto", "v1", "v2"].includes(apiVersion)) throw new Error("Invalid Langfuse API version. Use auto, v1, or v2.");
+  const host = url.href.replace(/\/+$/, "");
+  const info = { id, name: String(name || id), host, apiVersion, promptWrites: promptWrites === true, demo: false };
+  connections.set(id, { info, dispatch: createLangfuse({ ...info, publicKey, secretKey }) });
+}
+
 function loadConnections() {
   const entries = env.LANGFUSE_CONNECTIONS ? JSON.parse(env.LANGFUSE_CONNECTIONS) : [];
   if (!Array.isArray(entries)) throw new Error("LANGFUSE_CONNECTIONS must be a JSON array.");
@@ -31,27 +53,7 @@ function loadConnections() {
     apiVersion: env.LANGFUSE_API_VERSION, promptWrites: env.LANGFUSE_PROMPT_WRITES === "1",
   });
   const connections = new Map();
-  for (const entry of entries) {
-    const { id, name, publicKey, secretKey, apiVersion = "auto", promptWrites = false } = entry;
-    if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,40}$/.test(id) || connections.has(id)) {
-      throw new Error("Each connection needs a unique alphanumeric id.");
-    }
-    if (typeof publicKey !== "string" || !publicKey.startsWith("pk-lf-") ||
-        typeof secretKey !== "string" || !secretKey.startsWith("sk-lf-")) {
-      throw new Error(`Connection "${id}" needs both Langfuse project API keys.`);
-    }
-    let url;
-    try { url = new URL(entry.host || "https://cloud.langfuse.com"); }
-    catch { throw new Error(`Connection "${id}" needs a valid API host URL.`); }
-    if (!(url.protocol === "https:" || (url.protocol === "http:" && loopback.has(url.hostname))) ||
-        url.username || url.password || url.search || url.hash) {
-      throw new Error(`Connection "${id}" needs an HTTPS API base URL without credentials or query parameters.`);
-    }
-    if (!["auto", "v1", "v2"].includes(apiVersion)) throw new Error("Invalid Langfuse API version. Use auto, v1, or v2.");
-    const host = url.href.replace(/\/+$/, "");
-    const info = { id, name: String(name || id), host, apiVersion, promptWrites: promptWrites === true, demo: false };
-    connections.set(id, { info, dispatch: createLangfuse({ ...info, publicKey, secretKey }) });
-  }
+  for (const entry of entries) addConnection(connections, entry);
   if (!connections.size) {
     connections.set("demo", { info: { id: "demo", name: "LLM Observability", demo: true, promptWrites: false }, dispatch: demo });
   } else if (!password && !loopback.has(bind)) {
@@ -61,7 +63,7 @@ function loadConnections() {
 }
 
 const connections = loadConnections();
-const hasLiveConnections = [...connections.values()].some(({ info }) => !info.demo);
+const hasLiveConnections = () => [...connections.values()].some(({ info }) => !info.demo);
 const digest = (value) => createHash("sha256").update(value).digest();
 const expectedAuth = password ? digest("Basic " + Buffer.from(username + ":" + password).toString("base64")) : null;
 let active = 0;
@@ -127,10 +129,21 @@ const server = createServer({ requestTimeout: 25000, maxHeaderSize: 16384 }, asy
     let hostname;
     try { hostname = new URL("http://" + (request.headers.host || "")).hostname; }
     catch { throw new HttpError(400, "Invalid Host header."); }
-    if (!expectedAuth && hasLiveConnections && !loopback.has(hostname)) throw new HttpError(403, "Use the local viewer address.");
+    if (!expectedAuth && hasLiveConnections() && !loopback.has(hostname)) throw new HttpError(403, "Use the local viewer address.");
     if (!request.url?.startsWith("/") || request.url.startsWith("//")) throw new HttpError(400, "Invalid request URL.");
     const url = new URL(request.url, "http://localhost");
     const read = request.method === "GET" || request.method === "HEAD";
+    if (url.pathname === "/api/connect" && request.method === "POST") {
+      if (connections.size >= 20) throw new HttpError(429, "Too many connections configured.");
+      const body = await readBody(request);
+      const id = String(body.id || "live-" + Date.now().toString(36)).toLowerCase();
+      try {
+        addConnection(connections, { id, name: body.name, host: body.host, publicKey: body.publicKey, secretKey: body.secretKey });
+      } catch (error) {
+        throw new HttpError(400, error.message);
+      }
+      return sendJson(response, 200, { connections: [...connections.values()].map((connection) => connection.info) });
+    }
     if (url.pathname === "/api/config" && request.method === "GET") {
       return sendJson(response, 200, { connections: [...connections.values()].map((connection) => connection.info) });
     }

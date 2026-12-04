@@ -475,6 +475,27 @@ function renderConnections() {
     properties([["Connection", connection.id], ["API host", connection.host], ["API version", connection.apiVersion],
       ["Prompt access", connection.promptWrites ? "Read and write" : "Read only"], ["Project ID", project?.id]]));
   if (!connection.demo && project?.id) card.append(el("div", "", external("Open in Langfuse", connection.host + "/project/" + encodeURIComponent(project.id))));
+  const connectForm = el("form", "card stack",
+    el("h2", "", "Connect at runtime"),
+    el("p", "", "Keys stay in the server's memory until it restarts; nothing is written to disk."),
+    field("Label", "name", "text", ""),
+    field("API host", "host", "text", "https://cloud.langfuse.com"),
+    field("Public key", "publicKey", "password", ""),
+    field("Secret key", "secretKey", "password", ""));
+  const connectStatus = el("p", "", "");
+  const connectButton = el("button", "button", "Connect");
+  connectButton.type = "submit";
+  connectForm.append(el("div", "heading-actions", connectButton), connectStatus);
+  connectForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(connectForm));
+    connectStatus.textContent = "Connecting...";
+    const response = await fetch("api/connect", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { connectStatus.textContent = data.error || "Connection failed."; return; }
+    connectStatus.textContent = "Connected. Reloading...";
+    setTimeout(() => location.reload(), 600);
+  });
   const setup = el("div", "card stack",
     el("h2", "", "Configure a connection"),
     el("p", "", "Set your project’s API keys and Cloud region in the server’s .env file, then restart the viewer."),
@@ -485,7 +506,7 @@ function renderConnections() {
     renderShell();
     renderConnections();
     loadProject();
-  })]), el("div", "stack", card, setup));
+  })]), el("div", "stack", card, connectForm, setup));
 }
 
 let lastList;
