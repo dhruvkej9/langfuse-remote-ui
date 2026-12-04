@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An unofficial viewer for browsing your Langfuse project through its public API.">
+  <title>Langfuse Remote UI</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Project navigation">
+      <a class="brand" href="/traces">
+        <img src="/icon.svg" alt="" width="28" height="28">
+        <span><strong>Langfuse Remote UI</strong><small>Unofficial viewer</small></span>
+      </a>
+      <div id="project-switcher" class="project-switcher"></div>
+      <nav id="navigation"></nav>
+      <div class="sidebar-foot">
+        <a class="nav-link" href="/connections" id="settings-link"></a>
+        <button class="nav-link theme-button" type="button" id="theme-button"></button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar" id="topbar"></header>
+      <main id="main"></main>
+    </div>
+  </div>
+  <dialog id="drawer" class="drawer" aria-labelledby="drawer-title"></dialog>
+  <dialog id="editor" class="editor" aria-labelledby="editor-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Enable JavaScript to browse Langfuse data.</noscript>
+</body>
+</html>
