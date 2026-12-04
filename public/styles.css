@@ -1,5 +1,5 @@
-@font-face{font-family:Plex;src:url('/fonts/IBMPlexSans-Variable.woff2') format('woff2');font-weight:100 700;font-display:swap}
-@font-face{font-family:Plex Mono;src:url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url('fonts/IBMPlexSans-Variable.woff2') format('woff2');font-weight:100 700;font-display:swap}
+@font-face{font-family:Plex Mono;src:url('fonts/IBMPlexMono-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
 :root{color-scheme:light;--bg:#fff;--fg:#27272a;--strong:#18181b;--muted:#65656e;--subtle:#777781;--line:#e4e4e7;--line-strong:#d4d4d8;--sunken:#fafafa;--quiet:#f4f4f5;--selected:#eeeeef;--accent:#5145d9;--accent-soft:#f1efff;--btn:#18181b;--btn-fg:#fafafa;--red:#b4232b;--red-bg:#fff0f0;--amber:#8d5710;--amber-bg:#fff6df;--green:#176b4c;--green-bg:#eaf8f0;--blue:#3159a4;--blue-bg:#edf3ff;--radius:7px;--mono:"Plex Mono",monospace;font:400 16px/1.45 Plex,system-ui,sans-serif}
 :root[data-theme=dark]{color-scheme:dark;--bg:#101011;--fg:#dedee3;--strong:#f4f4f5;--muted:#a5a5ae;--subtle:#9898a1;--line:#303033;--line-strong:#414145;--sunken:#171718;--quiet:#212123;--selected:#2b2b2f;--accent:#b0a5ff;--accent-soft:#292342;--btn:#f4f4f5;--btn-fg:#18181b;--red:#ffa0a5;--red-bg:#3d2225;--amber:#f2c576;--amber-bg:#382b16;--green:#8cdeb8;--green-bg:#193629;--blue:#a5c3ff;--blue-bg:#222e47}
 *{box-sizing:border-box}
