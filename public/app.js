@@ -143,11 +143,12 @@ const shortId = (value) => value?.length > 14 ? value.slice(0, 12) + "…" : val
 const projectName = () => project?.name || connection?.name || "Langfuse";
 const isTracing = () => currentPage === "traces" || currentPage === "observations";
 
+const BASE = location.pathname.replace(/\/[^/]*$/, "");
 function route(pageName, options = {}) {
   const params = new URLSearchParams();
   if (connection && connection.id !== connections[0]?.id) params.set("c", connection.id);
   for (const [key, value] of Object.entries(options)) if (value) params.set(key, value);
-  return "/" + pageName + (params.size ? "?" + params : "");
+  return BASE + "/" + pageName + (params.size ? "?" + params : "");
 }
 function go(href, replace = false) {
   if (location.pathname + location.search === href) return;
@@ -171,7 +172,7 @@ async function copy(value) {
 async function api(resource, params = {}, options = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== null && value !== "") query.set(key, value);
-  const response = await fetch("/api/" + encodeURIComponent(connection.id) + "/" + resource + (query.size ? "?" + query : ""), {
+  const response = await fetch("api/" + encodeURIComponent(connection.id) + "/" + resource + (query.size ? "?" + query : ""), {
     signal: options.signal, method: options.method || "GET",
     headers: options.body ? { "content-type": "application/json" } : undefined,
     body: options.body ? JSON.stringify(options.body) : undefined,
@@ -252,7 +253,7 @@ function updateRoute() {
   if (!connections.length) return;
   const url = new URL(location.href);
   const selected = connections.find((item) => item.id === url.searchParams.get("c")) || connections[0];
-  const name = url.pathname.slice(1);
+  const name = url.pathname.slice(BASE.length + 1).replace(/\/$/, "");
   const nextPage = Object.hasOwn(pages, name) ? name : "traces";
   const connectionChanged = connection !== selected;
   if (connectionChanged) {
@@ -1052,7 +1053,7 @@ function labelEditor(detail, prompt, meta) {
 }
 
 try {
-  const response = await fetch("/api/config");
+  const response = await fetch("api/config");
   const config = await response.json();
   if (!response.ok || !config.connections?.length) throw new Error(config.error || "No connections configured.");
   connections = config.connections;
